@@ -1,26 +1,9 @@
-export function saveTaskOnServer(task) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (task.text.toLowerCase().includes('ошибка')) {
-        reject(new Error('Сервер не смог сохранить задачу'));
-      } else {
-        resolve(task);
-      }
-    }, 1000);
-  });
-}
-
-
-export function fetchTip() {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve('Разбивайте большую задачу на маленькие шаги.');
-    }, 1500);
-  });
-}
-
-export function deleteTaskOnServer(id) {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(id), 1000);
-  });
+export async function fetchTip(signal) {
+  await new Promise((r) => setTimeout(r, 300));
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const tips = [
+    "Двойной клик по задаче позволяет быстро её переименовать.",
+    "Фильтры сохраняются в адресной строке браузера.",
+  ];
+  return tips[Math.floor(Math.random() * tips.length)];
 }

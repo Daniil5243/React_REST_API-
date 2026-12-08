@@ -1,40 +1,79 @@
-import { startTransition, useActionState, useId } from 'react';
-import { useFormStatus } from 'react-dom';
-import { saveTaskOnServer } from '../api.js';
+import { useActionState, useId } from "react";
+import { useFormStatus } from "react-dom";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
-  return <button disabled={pending}>{pending ? 'Сохраняем...' : 'Добавить'}</button>;
+
+  return (
+    <button disabled={pending}>
+      {pending ? "Сохраняем..." : "Добавить"}
+    </button>
+  );
 }
 
 export function AddTaskForm({ onAdd, onOptimistic }) {
   const inputId = useId();
 
   const [state, formAction] = useActionState(
-    async (prevState, formData) => {
-      const text = String(formData.get('text')).trim();
-      if (!text) return { error: 'Введите текст задачи', text: '' };
+    async (previousState, formData) => {
+      const text = String(formData.get("text") ?? "").trim();
 
-      const task = { id: Date.now(), text, done: false };
-      onOptimistic(task);
+      if (!text) {
+        return {
+          error: "Введите текст задачи",
+          text: "",
+        };
+      }
+
+      const temporaryTask = {
+        id: `temporary-${Date.now()}`,
+        text,
+        done: false,
+      };
+
+      onOptimistic(temporaryTask);
 
       try {
-        await saveTaskOnServer(task);
-      } catch (e) {
-        return { error: e.message, text };
+        await onAdd(text);
+
+        return {
+          error: null,
+          text: "",
+        };
+      } catch (err) {
+        return {
+          error: err.message,
+          text,
+        };
       }
-      startTransition(() => onAdd(task));
-      return { error: null, text: '' };
     },
-    { error: null, text: '' }
+    {
+      error: null,
+      text: "",
+    }
   );
 
   return (
     <form action={formAction}>
-      <label htmlFor={inputId} className="sr">Новая задача</label>
-      <input id={inputId} name="text" type="text" defaultValue={state.text} placeholder="Новая задача" />
+      <label htmlFor={inputId} className="sr">
+        Новая задача
+      </label>
+
+      <input
+        id={inputId}
+        name="text"
+        type="text"
+        defaultValue={state.text}
+        placeholder="Новая задача"
+      />
+
       <SubmitButton />
-      {state.error && <p className="error" role="alert">{state.error}</p>}
+
+      {state.error && (
+        <p className="error" role="alert">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

@@ -1,25 +1,19 @@
 export function tasksReducer(tasks, action) {
   switch (action.type) {
-    case 'set':
+    case "set":
       return action.tasks;
-    case 'add':
+
+    case "add":
       return [...tasks, action.task];
-    case 'toggle':
-      return tasks.map((t) =>
-        t.id === action.id ? { ...t, done: !t.done } : t
+
+    case "update":
+      return tasks.map((task) =>
+        task.id === action.task.id ? action.task : task
       );
-    case 'remove':
-      return tasks.filter((t) => t.id !== action.id);
-    case 'rename':
-      return tasks.map((t) =>
-        t.id === action.id ? { ...t, text: action.text } : t
-      );
-    case 'clearDone':
-      return tasks.filter((t) => !t.done);
-    case 'addMany':
-      return [...tasks, ...action.tasks];
-    case 'clearAll':
-      return [];
+
+    case "remove":
+      return tasks.filter((task) => task.id !== action.id);
+
     default:
       return tasks;
   }

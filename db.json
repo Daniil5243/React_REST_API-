@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "text": "Изучить React Router1",
+      "done": true
+    },
+    {
+      "id": 2,
+      "text": "Разобраться с REST API",
+      "done": true
+    },
+    {
+      "text": "Изменил",
+      "done": false,
+      "id": 4
+    }
+  ]
+}
